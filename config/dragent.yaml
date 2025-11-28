@@ -1,0 +1,66 @@
+# Sysdig Agent Configuration for Local Forwarding to Kafka
+
+# Collector Configuration (標準のSysdig Backend接続)
+collector: ${SYSDIG_COLLECTOR}
+collector_port: ${SYSDIG_COLLECTOR_PORT}
+ssl: true
+sysdig_access_key: ${SYSDIG_ACCESS_KEY}
+
+# Agent Settings
+tags:
+  - env:poc
+  - destination:kafka-s3
+  - test:local-forwarding
+
+# Local Forwarding Configuration
+# Sysdig Agent のイベントデータを Kafka に転送
+local_forwarder:
+  enabled: true
+  transmit_message_types:
+    - "*"  # すべてのメッセージタイプを転送
+
+  # Kafka への転送設定
+  forwarders:
+    - type: kafka
+      enabled: true
+
+      # Kafka ブローカー設定
+      brokers:
+        - "localhost:9093"
+
+      # トピック設定
+      topic: "sysdig-events"
+
+      # プロデューサー設定
+      producer_config:
+        acks: "1"  # リーダーの確認のみ（パフォーマンス優先）
+        compression.type: "snappy"
+        batch.size: 16384
+        linger.ms: 10
+        buffer.memory: 33554432
+        max.in.flight.requests.per.connection: 5
+
+      # メッセージフォーマット
+      message_format: "json"
+
+      # エラーハンドリング
+      retry:
+        enabled: true
+        max_retries: 3
+        retry_backoff_ms: 100
+
+# Feature Flags
+feature:
+  mode: monitor_light
+
+# Log Configuration
+log:
+  console_priority: info
+  file_priority: info
+
+# Security and Compliance
+security:
+  k8s_audit_server_enabled: false
+
+# Performance Tuning
+app_checks_enabled: false

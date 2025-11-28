@@ -1,0 +1,22 @@
+# Environment variables
+config/.env
+
+# Docker volumes
+**/data/
+
+# Temporary files
+*.log
+*.tmp
+/tmp/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Kafka Connect plugins (downloaded at runtime)
+config/connect-plugins/*
